@@ -213,43 +213,33 @@ export const MATHS_TUTOR_SCHEMA = createServicePageSchema({
 })
 
 export function createBlogSchema({ post, faqs = [] }) {
-  const pageUrl = `${SITE_URL}blogs/${post.slug}`
-  const pageId = `${pageUrl}#webpage`
-  const articleId = `${pageUrl}#article`
-  const breadcrumbId = `${pageUrl}#breadcrumb`
-  const description = post.metaDescription || post.excerpt
+  const pageUrl = `${SITE_URL}blogs/${post.slug}/`
+  const articleId = `${pageUrl}#blogposting`
+  const description = post.excerpt
   const headline = post.title
 
   const graph = [
-    WEBSITE_SCHEMA,
-    {
-      '@type': 'WebPage',
-      '@id': pageId,
-      url: pageUrl,
-      name: headline,
-      description,
-      isPartOf: { '@id': WEBSITE_ID },
-      publisher: { '@id': ORGANIZATION_ID },
-      mainEntity: { '@id': articleId },
-      breadcrumb: { '@id': breadcrumbId },
-      inLanguage: 'en-GB'
-    },
     {
       '@type': 'BlogPosting',
       '@id': articleId,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': pageUrl
+      },
       headline,
       description,
-      url: pageUrl,
       image: new URL(post.image, SITE_URL).href,
+      datePublished: post.date,
       author: {
+        '@type': 'Organization',
+        name: post.author
+      },
+      publisher: {
         '@type': 'Organization',
         name: 'SkillBridge Tutors',
         url: SITE_URL
       },
-      publisher: { '@id': ORGANIZATION_ID },
-      mainEntityOfPage: { '@id': pageId },
       articleSection: post.category,
-      keywords: post.tags || [],
       inLanguage: 'en-GB'
     }
   ]
@@ -258,7 +248,7 @@ export function createBlogSchema({ post, faqs = [] }) {
     graph.push(createFaqSchema(`${pageUrl}#faq`, faqs))
   }
 
-  graph.push(createBreadcrumbSchema('blogs/' + post.slug, [
+  graph.push(createBreadcrumbSchema(`blogs/${post.slug}/`, [
     { name: 'Home', url: SITE_URL },
     { name: 'Blogs', url: `${SITE_URL}blogs` },
     { name: headline, url: pageUrl }
